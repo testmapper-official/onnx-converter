@@ -1,0 +1,6 @@
+onnx>=1.16
+onnxruntime>=1.18
+numpy
+onnxconverter-common>=1.15
+openai>=1.0
+python-dotenv
