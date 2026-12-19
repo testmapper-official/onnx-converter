@@ -1,4 +1,61 @@
+# --- Секреты ---
 /.env
-/.venv
+.env.*
+!.env.example
+
+# --- Кэш Python ---
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# --- Виртуальные окружения ---
+/.venv/
+/venv/
+/env/
+/ENV/
+
+# --- Кэши тестов и линтеров ---
+.pytest_cache/
+.mypy_cache/
+.pytype/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+
+# --- Покрытие тестами ---
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+
+# --- Сборка и упаковка ---
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+pip-wheel-metadata/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- IDE и редакторы ---
+.idea/
+.vscode/
+*.swp
+*~
+.ropeproject/
+.spyderproject/
+
+# --- Файлы ОС ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Служебные логи ---
+*.log
+
+# --- Артефакты примеров из readme (пересоздаются одной командой) ---
+models/*_skip.onnx

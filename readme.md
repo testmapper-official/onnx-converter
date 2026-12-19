@@ -44,6 +44,7 @@ CLI-обёртка над `agent.run_agent`: проверяет файл и `OPE
 - `docs/testing_report.md` — отчёт о тестировании: найденные/исправленные дефекты, таблицы результатов, живой прогон агента.
 - `logs/agent_trace.jsonl` — машинный лог: `user`, `assistant_raw` (`content`, `reasoning`, `meta`), `assistant_parsed`, `tool_result`, `finish`, `reflection`.
 - `logs/agent_transcript.md` — то же, но глазами.
+- `logs/run_agent_console.txt` — консольный вывод живого запуска агента (summary и reflection).
 - `.env` — `OPENROUTER_API_KEY`, опционально `AGENT_MODEL`.
 - `requirements.txt` — зависимости.
 
