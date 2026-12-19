@@ -39,6 +39,9 @@
 CLI-обёртка над `agent.run_agent`: проверяет файл и `OPENROUTER_API_KEY`, печатает `summary`, `reflection`, пути к логам.
 
 ### Вспомогательные
+- `tests/` — unittest-набор (26 тестов) + фабрика синтетических моделей `tests/helpers.py`.
+- `demo/run_demo.py`, `demo/make_fp16_model.py` — демо-цикл FP32/FP16 → INT8.
+- `docs/testing_report.md` — отчёт о тестировании: найденные/исправленные дефекты, таблицы результатов, живой прогон агента.
 - `logs/agent_trace.jsonl` — машинный лог: `user`, `assistant_raw` (`content`, `reasoning`, `meta`), `assistant_parsed`, `tool_result`, `finish`, `reflection`.
 - `logs/agent_transcript.md` — то же, но глазами.
 - `.env` — `OPENROUTER_API_KEY`, опционально `AGENT_MODEL`.
@@ -88,6 +91,31 @@ python src/verify.py --model models/resnet18_skip.onnx
 ```
 
 В выводе `quantized_layers` будет на 1 меньше, `skipped` — `['resnetv15_conv0_weight']`.
+
+### 5. Тесты (unittest)
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+26 тестов в трёх файлах (`tests/helpers.py` — фабрика синтетических моделей):
+- `test_parser.py` — оси Conv/Gemm(transB=0/1)/MatMul, отсев rank-1 и Constant-весов, FP16→FP32, подъём opset 9→13;
+- `test_quantizer.py` — scale = max|w|/127, ошибка ≤ scale/2, zero_point = 0, структура DQ-узлов, общие веса, конфликт осей, очистка graph.input;
+- `test_pipeline.py` — end-to-end 7 кейсов (FP32/FP16/старый opset/динамический batch) через checker + onnxruntime, CLI run.py/verify.py, сжатие размера.
+
+Подробный отчёт о проверке проекта — `docs/testing_report.md`.
+
+### 6. Демо: FP16 → INT8
+
+```powershell
+python demo/run_demo.py
+```
+
+Скрипт построит `models/mobilenetv2_fp16.onnx` из FP32-оригинала (если ещё нет), прогонит пайплайн и `verify.py`, напечатает таблицу размеров. Живой агент на FP16-входе:
+
+```powershell
+python src/run_agent.py --model models/mobilenetv2_fp16.onnx --out models/mobilenetv2_fp16_int8.onnx
+```
 
 ---
 

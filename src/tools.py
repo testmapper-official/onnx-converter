@@ -37,6 +37,20 @@ def make_random_feeds(sess, seed: int = 0) -> dict:
     return feeds
 
 
+def align_feeds(feeds: dict, sess) -> dict:
+    """Приводит feeds к dtype входов sess (например, FP16-оригинал -> FP32-квантованная
+    копия): сравнение инференса остаётся корректным даже если входные типы моделей различаются."""
+    by_name = {i.name: i for i in sess.get_inputs()}
+    out = {}
+    for name, arr in feeds.items():
+        inp = by_name.get(name)
+        if inp is None:
+            continue
+        dt = _ORT_NP_DTYPE.get(inp.type, np.float32)
+        out[name] = arr if arr.dtype == dt else arr.astype(dt)
+    return out
+
+
 def tool_inspect_model(path: str) -> dict:
     if not os.path.isfile(path):
         return {"error": f"файл не найден: {path}"}
@@ -93,7 +107,7 @@ def tool_run_inference(orig_path: str, quant_path: str) -> dict:
         s2 = ort.InferenceSession(quant_path, providers=["CPUExecutionProvider"])
         feeds = make_random_feeds(s1, seed=0)
         o1 = s1.run(None, feeds)
-        o2 = s2.run(None, feeds)
+        o2 = s2.run(None, align_feeds(feeds, s2))
         max_diff = max(
             float(np.max(np.abs(a.astype(np.float64) - b.astype(np.float64))))
             for a, b in zip(o1, o2)

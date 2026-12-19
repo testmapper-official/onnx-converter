@@ -1,5 +1,6 @@
+import numpy as np
 import onnx
-from onnx import TensorProto, version_converter
+from onnx import TensorProto, numpy_helper, version_converter
 
 QUANTIZABLE_OPS = {"Conv", "Gemm", "MatMul"}
 FP_DTYPES = {TensorProto.FLOAT, TensorProto.FLOAT16}
@@ -7,19 +8,32 @@ TARGET_OPSET = 13
 
 
 def _convert_fp16_to_fp32(model: onnx.ModelProto) -> onnx.ModelProto:
-    try:
-        from onnxconverter_common import float16 as _f16
-    except ImportError:
-        raise RuntimeError(
-            "В модели есть FP16-инициализаторы, но onnxconverter-common не установлен. "
-            "Установи: pip install onnxconverter-common"
-        )
-    try:
-        return _f16.to_float(model)
-    except Exception as e:
-        raise RuntimeError(
-            f"не удалось конвертировать FP16 -> FP32: {e}. Переэкспортируй модель в FP32."
-        ) from e
+    """Полная конвертация FP16 -> FP32: инициализаторы, Constant-узлы и типы в
+    value_info / graph.input / graph.output. DequantizeLinear выдаёт float32,
+    поэтому после квантования весь граф должен быть в float32."""
+
+    def _fix_tensor(t) -> None:
+        if t.data_type == TensorProto.FLOAT16:
+            arr = numpy_helper.to_array(t).astype(np.float32)
+            t.CopyFrom(numpy_helper.from_array(arr, name=t.name))
+
+    for init in model.graph.initializer:
+        _fix_tensor(init)
+
+    for node in model.graph.node:
+        if node.op_type == "Constant":
+            for attr in node.attribute:
+                if attr.name == "value" and attr.type == onnx.AttributeProto.TENSOR:
+                    _fix_tensor(attr.t)
+
+    def _fix_type(vi) -> None:
+        if vi.type.tensor_type.elem_type == TensorProto.FLOAT16:
+            vi.type.tensor_type.elem_type = TensorProto.FLOAT
+
+    for vi in list(model.graph.input) + list(model.graph.output) + list(model.graph.value_info):
+        _fix_type(vi)
+
+    return model
 
 
 def load_model(path: str) -> onnx.ModelProto:
@@ -72,13 +86,11 @@ def find_quantizable_layers(model: onnx.ModelProto) -> list[dict]:
         if len(init.dims) == 0:
             continue
 
-        if node.op_type == "MatMul":
+        if node.op_type in ("Gemm", "MatMul"):
             if len(init.dims) < 2:
-                # rank-1 weight — это dot product, per-channel неприменим
+                # rank-1 вес (dot product / broadcast) — per-channel неприменим
                 continue
-            axis = 1
-        elif node.op_type == "Gemm":
-            axis = _gemm_axis(node)
+            axis = 1 if node.op_type == "MatMul" else _gemm_axis(node)
         else:  # Conv [C_out, C_in, kH, kW]
             axis = 0
 

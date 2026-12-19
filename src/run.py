@@ -5,7 +5,7 @@ import onnxruntime as ort
 
 from parser import load_model, find_quantizable_layers
 from quantizer import apply_quantization
-from tools import make_random_feeds
+from tools import make_random_feeds, align_feeds
 
 
 def main():
@@ -35,7 +35,7 @@ def main():
 
     feeds = make_random_feeds(sess_orig, seed=0)
     out_orig = sess_orig.run(None, feeds)
-    out_q    = sess_q.run(None, feeds)
+    out_q = sess_q.run(None, align_feeds(feeds, sess_q))
     print("[inference] ok, выходов:", len(out_q),
           "shape:", [o.shape for o in out_q])
     print("[inference] max |diff|:", max(

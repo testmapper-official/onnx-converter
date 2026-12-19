@@ -113,7 +113,8 @@ def run_agent(model_path: str, out_path: str, max_steps: int = 10,
 
         thought = parsed.get("thought", "")
         action = parsed.get("action", "")
-        args = parsed.get("action_input", {}) or {}
+        # некоторые LLM отдают camelCase-вариант — принимаем оба написания
+        args = parsed.get("action_input") or parsed.get("actionInput") or {}
 
         log_step(step, "assistant_parsed",
                  {"thought": thought, "action": action, "action_input": args})
