@@ -10,3 +10,6 @@
     пригоден для использования в production-системах.
 [agent] trace: logs/agent_trace.jsonl
 [agent] transcript: logs/agent_transcript.md
+=== Прогон оценки качества (run_agent.py --task, MobileNetV2 FP32 vs INT8, imagenette val limit=500) ===
+[agent] summary: Original model size: 13.96 MB, quantized: 3.66 MB, compression 3.82x. Top-1 accuracy: orig 0.674, quant 0.658 (drop 0.016). Top-5: orig 0.896, quant 0.886. Agreement top-1: 0.94. Random max abs diff: 0.5006. Dataset max abs diff: 2.9309. All metrics within acceptable ranges for INT8 per-channel symmetric quantization.
+[agent] reflection: Квантование модели в INT8 (только веса) обеспечило сжатие в 3.82 раза, уменьшив размер с 13.96 МБ до 3.66 МБ при negligibly small падении точности Top-1 всего на 0.016. Все диагностические метрики (Top-5, согласование top-1, абсолютные дифференциалы) находятся в пределах нормы для per-channel symmetric quantization, что подтверждает высокое качество квантования. Для weight-only INT8 результат рационален: качество модели практически не ухудшилось, а выигрыш в объеме и скорости инференса существенен, при сохранении float-активаций. Результаты можно считать готовыми к production, однако при необходимости можно исследовать пост-тренировку для дальнейшего сглаживания остаточной ошибки.

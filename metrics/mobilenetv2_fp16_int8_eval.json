@@ -1,0 +1,22 @@
+{
+  "orig_path": "models/mobilenetv2_fp16.onnx",
+  "quant_path": "models/mobilenetv2_fp16_int8.onnx",
+  "orig_size_bytes": 6992958,
+  "quant_size_bytes": 3656081,
+  "orig_size_mb": 6.99,
+  "quant_size_mb": 3.66,
+  "compression": 1.91,
+  "random_max_abs_diff": 0.479,
+  "task_metric": {
+    "dataset_dir": "data/imagenette2-160/val",
+    "n_images": 3925,
+    "labeled": true,
+    "orig_top1": 0.68,
+    "orig_top5": 0.8991,
+    "quant_top1": 0.6622,
+    "quant_top5": 0.8889,
+    "agreement_top1": 0.9289,
+    "dataset_mean_abs_diff": 0.22531,
+    "dataset_max_abs_diff": 3.571
+  }
+}

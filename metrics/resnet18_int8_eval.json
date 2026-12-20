@@ -1,0 +1,22 @@
+{
+  "orig_path": "models/resnet18.onnx",
+  "quant_path": "models/resnet18_int8.onnx",
+  "orig_size_bytes": 46820737,
+  "quant_size_bytes": 11817269,
+  "orig_size_mb": 46.82,
+  "quant_size_mb": 11.82,
+  "compression": 3.96,
+  "random_max_abs_diff": 0.3031,
+  "task_metric": {
+    "dataset_dir": "data/imagenette2-160/val",
+    "n_images": 3925,
+    "labeled": true,
+    "orig_top1": 0.6403,
+    "orig_top5": 0.8662,
+    "quant_top1": 0.6446,
+    "quant_top5": 0.8668,
+    "agreement_top1": 0.9638,
+    "dataset_mean_abs_diff": 0.10008,
+    "dataset_max_abs_diff": 1.5845
+  }
+}

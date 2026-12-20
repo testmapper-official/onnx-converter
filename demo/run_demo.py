@@ -6,7 +6,9 @@
  2. прогоняет детерминированный пайплайн parser -> quantizer -> export — это
     те же инструменты, которые вызывает LLM-агент;
  3. проверяет результат через src/verify.py (checker + структура DQ + ORT);
- 4. печатает таблицу размеров и подсказку по живому запуску LLM-агента.
+ 4. печатает таблицу размеров и подсказку по живому запуску LLM-агента;
+ 5. если скачан датасет imagenette (data/imagenette2-160/val) — оценивает
+    качество квантования (размер, расхождение, метрика задачи top-1/top-5).
 
 Запуск из корня репозитория:  python demo/run_demo.py
 """
@@ -49,6 +51,23 @@ def main():
         path = os.path.join(ROOT, rel)
         if os.path.isfile(path):
             print(f"{label:<20}{os.path.getsize(path) / 1e6:>12.2f}")
+
+    val = os.path.join(ROOT, "data", "imagenette2-160", "val")
+    if os.path.isdir(val):
+        print()
+        print("=== Оценка качества (imagenette val, подвыборка 500) ===")
+        sh(PY, os.path.join("src", "evaluate.py"),
+           "--orig", "models/mobilenetv2.onnx",
+           "--quant", "models/mobilenetv2_int8.onnx",
+           "--data", "data/imagenette2-160/val", "--limit", "500")
+        sh(PY, os.path.join("src", "evaluate.py"),
+           "--orig", "models/mobilenetv2_fp16.onnx",
+           "--quant", "models/mobilenetv2_fp16_int8.onnx",
+           "--data", "data/imagenette2-160/val", "--limit", "500")
+    else:
+        print()
+        print("(датасет data/imagenette2-160 не найден — метрика задачи пропущена; "
+              "скачать и распаковать в data/, см. readme)")
 
     print()
     print("Живой прогон LLM-агента (нужен .env с OPENROUTER_API_KEY):")

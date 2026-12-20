@@ -14,6 +14,13 @@ SYSTEM_PROMPT = """Ты — агент по квантованию ONNX-моде
   quantize_and_export(model_path, out_path, skip_weights=[], axis_overrides={})
        -> {ok, quantized_layers, skipped, output_size_mb}
   run_inference(orig_path, quant_path) -> {ok, outputs, max_abs_diff}
+  evaluate(orig_path, quant_path, data_dir=None, limit=None, batch=32)
+       -> {ok, orig_size_mb, quant_size_mb, compression, random_max_abs_diff,
+           task_metric:{n_images, orig_top1, quant_top1, orig_top5, quant_top5,
+                        agreement_top1, dataset_mean_abs_diff, dataset_max_abs_diff}}
+       — сравнение исходной и квантованной модели: размер, расхождение, метрика задачи
+         (top-1/top-5 на imagenette при заданном data_dir, например
+         "data/imagenette2-160/val", limit=500 для ускорения)
   finish(summary) — завершает цикл
 
 Строгий формат ответа — ТОЛЬКО один JSON-объект, без пояснений и без markdown-обёртки.
@@ -23,6 +30,8 @@ SYSTEM_PROMPT = """Ты — агент по квантованию ONNX-моде
 Критерии успеха:
   - quantize_and_export вернул ok=true и quantized_layers > 0
   - run_inference вернул ok=true
+  - если задача требует оценки качества (метрика задачи) — evaluate вернул ok=true,
+    agreement_top1 высокий (>= 0.9 — отлично), падение top-1 небольшое (<= 0.02 — норма)
   - max_abs_diff на случайном входе ожидаемо ненулевой; значения порядка 0.01..5 — норма, НЕ пытайся загнать его в ноль
 
 Поведение при ошибках:
@@ -73,11 +82,11 @@ def _exec_tool(action: str, args: dict, registry) -> dict:
 
 
 def run_agent(model_path: str, out_path: str, max_steps: int = 10,
-              registry=None, model: str | None = None):
+              registry=None, model: str | None = None, task: str | None = None):
     from tools import TOOL_REGISTRY
     registry = registry or TOOL_REGISTRY
 
-    user_prompt = (
+    user_prompt = task or (
         f"Квантуй ONNX-модель по пути '{model_path}' в INT8 и сохрани результат "
         f"в '{out_path}'. Начни с inspect_model."
     )

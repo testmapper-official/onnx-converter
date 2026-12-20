@@ -119,9 +119,24 @@ def tool_run_inference(orig_path: str, quant_path: str) -> dict:
         return {"ok": False, "error": str(e)}
 
 
+def tool_evaluate(orig_path: str, quant_path: str, data_dir=None,
+                  limit=None, batch=32) -> dict:
+    """Оценка качества квантования: размер, расхождение выходов и (если задан
+    data_dir с датасетом imagenette) метрика задачи — top-1/top-5 и agreement."""
+    try:
+        from evaluate import evaluate_pair
+        res = evaluate_pair(orig_path, quant_path, data_dir=data_dir,
+                            limit=int(limit) if limit else None,
+                            batch=int(batch))
+        return {"ok": True, **res}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
 TOOL_REGISTRY = {
     "inspect_model": tool_inspect_model,
     "find_quantizable_layers": tool_find_quantizable_layers,
     "quantize_and_export": tool_quantize_and_export,
     "run_inference": tool_run_inference,
+    "evaluate": tool_evaluate,
 }
