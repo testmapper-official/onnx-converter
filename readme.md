@@ -138,7 +138,7 @@ python -m unittest discover -s tests -v
 python demo/run_demo.py
 ```
 
-Скрипт построит `models/mobilenetv2_fp16.onnx` из FP32-оригинала (если ещё нет), прогонит пайплайн и `verify.py`, напечатает таблицу размеров. Живой агент на FP16-входе:
+Скрипт построит `models/mobilenetv2_fp16.onnx` из FP32-оригинала (если ещё нет), прогонит пайплайн и `verify.py`, напечатает таблицу размеров. Если скачан датасет, демо в конце прогоняет оценку качества и сохраняет метрики в файлы `metrics/mobilenetv2_int8_eval.json` и `metrics/mobilenetv2_fp16_int8_eval.json` (подвыборка 500; полный val — убрать `--limit`). Живой агент на FP16-входе:
 
 ```powershell
 python src/run_agent.py --model models/mobilenetv2_fp16.onnx --out models/mobilenetv2_fp16_int8.onnx

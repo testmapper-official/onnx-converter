@@ -8,7 +8,9 @@
  3. проверяет результат через src/verify.py (checker + структура DQ + ORT);
  4. печатает таблицу размеров и подсказку по живому запуску LLM-агента;
  5. если скачан датасет imagenette (data/imagenette2-160/val) — оценивает
-    качество квантования (размер, расхождение, метрика задачи top-1/top-5).
+    качество квантования (размер, расхождение, метрика задачи top-1/top-5)
+    и сохраняет метрики в metrics/mobilenetv2_int8_eval.json и
+    metrics/mobilenetv2_fp16_int8_eval.json.
 
 Запуск из корня репозитория:  python demo/run_demo.py
 """
@@ -59,11 +61,13 @@ def main():
         sh(PY, os.path.join("src", "evaluate.py"),
            "--orig", "models/mobilenetv2.onnx",
            "--quant", "models/mobilenetv2_int8.onnx",
-           "--data", "data/imagenette2-160/val", "--limit", "500")
+           "--data", "data/imagenette2-160/val", "--limit", "500",
+           "--json", "metrics/mobilenetv2_int8_eval.json")
         sh(PY, os.path.join("src", "evaluate.py"),
            "--orig", "models/mobilenetv2_fp16.onnx",
            "--quant", "models/mobilenetv2_fp16_int8.onnx",
-           "--data", "data/imagenette2-160/val", "--limit", "500")
+           "--data", "data/imagenette2-160/val", "--limit", "500",
+           "--json", "metrics/mobilenetv2_fp16_int8_eval.json")
     else:
         print()
         print("(датасет data/imagenette2-160 не найден — метрика задачи пропущена; "
