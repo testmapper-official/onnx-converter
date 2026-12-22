@@ -4,3 +4,4 @@ numpy
 onnxconverter-common>=1.15
 openai>=1.0
 python-dotenv
+pillow
