@@ -9,14 +9,14 @@
   "random_max_abs_diff": 0.5006,
   "task_metric": {
     "dataset_dir": "data/imagenette2-160/val",
-    "n_images": 3925,
+    "n_images": 500,
     "labeled": true,
-    "orig_top1": 0.6792,
-    "orig_top5": 0.8989,
-    "quant_top1": 0.6611,
-    "quant_top5": 0.8902,
-    "agreement_top1": 0.9264,
-    "dataset_mean_abs_diff": 0.2352,
-    "dataset_max_abs_diff": 3.7988
+    "orig_top1": 0.668,
+    "orig_top5": 0.878,
+    "quant_top1": 0.65,
+    "quant_top5": 0.868,
+    "agreement_top1": 0.91,
+    "dataset_mean_abs_diff": 0.23232,
+    "dataset_max_abs_diff": 3.3255
   }
 }
