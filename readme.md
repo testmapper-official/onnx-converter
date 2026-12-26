@@ -104,7 +104,7 @@ python src/verify.py --model models/mobilenetv2_fp16_int8.onnx
 
 `src/agent.py` реализует цикл ReAct. Системный промпт содержит задачу и описание пяти инструментов: `inspect_model`, `find_quantizable_layers`, `quantize_and_export`, `run_inference`, `evaluate`. Модель возвращает ответ в формате JSON с полями `thought`, `action`, `action_input`; код исполняет указанный инструмент и возвращает наблюдение; модель выбирает следующий шаг до команды `finish` или лимита шагов. Порядок шагов определяет модель. После цикла выполняется отдельный вызов на рефлексию.
 
-Запуск:
+Запуск (требуется обход гео-блока OpenRouter):
 
 ```powershell
 python src/run_agent.py --model models/mobilenetv2.onnx --out models/mobilenetv2_int8.onnx
